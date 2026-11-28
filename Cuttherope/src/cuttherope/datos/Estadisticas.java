@@ -8,6 +8,10 @@ package cuttherope.datos;
  *
  * @author ANGILI PALACIOS
  */
-public class Estadisticas {
-    
+import java.io.Serializable;
+public class Estadisticas implements Serializable {
+    public int partidas = 0;
+    public int niveles = 0;
+    public int tiempo = 0;
+    public int puntaje = 0;
 }
