@@ -61,6 +61,14 @@ public class Datos{
             out.writeObject(dato);
         }
     }
+    public static void sesion(String user) {
+    try (ObjectInputStream in = new ObjectInputStream(new FileInputStream("datos/" + user + "/perfil.dat"))) {
+        Perfil p = (Perfil) in.readObject();
+        p.ultimaSesion = LocalDateTime.now().toString();
+        guardar(new File("datos/" + user + "/perfil.dat"), p);
+    } catch (Exception ex) {
+    }
+}
 
     private static String proteger(String pass) throws Exception {
         MessageDigest md = MessageDigest.getInstance("SHA-256");
