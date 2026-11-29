@@ -55,6 +55,67 @@ public class Datos{
             throw new ArchivoDanado();
         }
     }
+    public static Perfil leer(String user) {
+    try (ObjectInputStream in = new ObjectInputStream(new FileInputStream("datos/" + user + "/perfil.dat"))) {
+        return (Perfil) in.readObject();
+    } catch (Exception ex) {
+        return null;
+    }
+}
+    public static Preferencia leerPref(String user) {
+    try (ObjectInputStream in = new ObjectInputStream(new FileInputStream("datos/" + user + "/preferencias.dat"))) {
+        return (Preferencia) in.readObject();
+    } catch (Exception ex) {
+        return new Preferencia();
+    }
+}
+
+public static void guardarPref(String user, Preferencia pref) {
+    try {
+        guardar(new File("datos/" + user + "/preferencias.dat"), pref);
+    } catch (Exception ex) {
+    }
+}
+
+public static void guardarNombre(String user, String nombre) {
+    Perfil p = leer(user);
+    if (p == null) {
+        return;
+    }
+    p.nombre = nombre;
+    try {
+        guardar(new File("datos/" + user + "/perfil.dat"), p);
+    } catch (Exception ex) {
+    }
+}
+
+public static void guardarAvatar(String user, String avatar) {
+    Perfil p = leer(user);
+    if (p != null) {
+        p.avatar = avatar;
+        try {
+            guardar(new File("datos/" + user + "/perfil.dat"), p);
+        } catch (Exception ex) {
+        }
+    }
+    Preferencia pref = leerPref(user);
+    pref.avatar = avatar;
+    guardarPref(user, pref);
+}
+public static void cambiarClave(String user, String nueva) throws ArchivoDanado {
+    try {
+        Perfil p = leer(user);
+        if (p == null) {
+            throw new ArchivoDanado();
+        }
+        p.contrasena = proteger(nueva);
+        guardar(new File("datos/" + user + "/perfil.dat"), p);
+    } catch (ArchivoDanado ex) {
+        throw ex;
+    } catch (Exception ex) {
+        throw new ArchivoDanado();
+    }
+}
 
     private static void guardar(File archivo, Object dato) throws Exception {
         try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(archivo))) {
