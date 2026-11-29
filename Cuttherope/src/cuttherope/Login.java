@@ -12,6 +12,7 @@ import cuttherope.excepciones.CamposVacios;
 import cuttherope.excepciones.ContrasenaIncorrecta;
 import cuttherope.excepciones.ErrorJuego;
 import cuttherope.excepciones.UsuarioInexistente;
+import cuttherope.datos.Datos;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
@@ -189,7 +190,10 @@ private JTextField usuario;
         }
 
         JOptionPane.showMessageDialog(this, "Bienvenido " + user);
+        Datos.sesion(user);
+        new Menu(user);
         dispose();
+       
     } catch (ErrorJuego ex) {
         JOptionPane.showMessageDialog(this, ex.getMessage());
     }
@@ -197,14 +201,15 @@ private JTextField usuario;
 
     private void crearCuenta() {
         dispose();
+        new Registro();
     }
 
     private boolean existe(String user) {
-        return true;
+       return Datos.existe(user);
     }
 
     private boolean correcta(String user, String pass) {
-        return true;
+        return Datos.correcta(user, pass);
     }
 
 }
