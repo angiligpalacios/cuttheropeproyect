@@ -69,6 +69,7 @@ public class Datos{
         return new Preferencia();
     }
 }
+    
 
 public static void guardarPref(String user, Preferencia pref) {
     try {
@@ -140,4 +141,48 @@ public static void cambiarClave(String user, String nueva) throws ArchivoDanado 
         }
         return sb.toString();
     }
+    public static Estadisticas leerEst(String user) {
+    try (ObjectInputStream in = new ObjectInputStream(new FileInputStream("datos/" + user + "/estadisticas.dat"))) {
+        return (Estadisticas) in.readObject();
+    } catch (Exception ex) {
+        return new Estadisticas();
+    }
+}
+
+public static java.util.ArrayList<Partida> historial(String user) {
+    java.util.ArrayList<Partida> lista = new java.util.ArrayList<>();
+    File archivo = new File("datos/" + user + "/historial.dat");
+    if (!archivo.isFile()) {
+        return lista;
+    }
+    try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(archivo))) {
+        Object dato = in.readObject();
+        if (dato instanceof java.util.ArrayList) {
+            for (Object x : (java.util.ArrayList<?>) dato) {
+                if (x instanceof Partida) {
+                    lista.add((Partida) x);
+                }
+            }
+        }
+    } catch (Exception ex) {
+    }
+    return lista;
+}
+
+public static java.util.ArrayList<String[]> mejores() {
+    java.util.ArrayList<String[]> lista = new java.util.ArrayList<>();
+    File[] carpetas = new File("datos").listFiles();
+    if (carpetas == null) {
+        return lista;
+    }
+    for (File c : carpetas) {
+        if (!c.isDirectory()) {
+            continue;
+        }
+        Estadisticas e = leerEst(c.getName());
+        lista.add(new String[]{c.getName(), String.format("%05.2f", (double) e.puntaje)});
+    }
+    lista.sort((a, b) -> Double.compare(Double.parseDouble(b[1]), Double.parseDouble(a[1])));
+    return lista;
+}
   }

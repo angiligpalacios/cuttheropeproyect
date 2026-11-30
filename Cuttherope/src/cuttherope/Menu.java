@@ -70,15 +70,19 @@ public class Menu extends JFrame {
         JButton config = new JButton("Configuración.");
         config.setBounds(110, 190, 260, 52);
         estilo(config);
-       config.addActionListener(e -> {
-    new Configuracion(user);
-    dispose();
-    });
-    caja.add(config);
+        config.addActionListener(e -> {
+         new Configuracion(user);
+         dispose();
+            });
+         caja.add(config);
        
         JButton estad = new JButton("<html><center>Estadisticas Y<br>Clasificación.</center></html>");
         estad.setBounds(110, 260, 260, 62);
         estilo(estad);
+        estad.addActionListener(e -> {
+        new Estadistica(user);
+        dispose();
+        });
         caja.add(estad);
 
         JButton cerrar = new JButton("Cerrar sesión.");
