@@ -185,4 +185,32 @@ public static java.util.ArrayList<String[]> mejores() {
     lista.sort((a, b) -> Double.compare(Double.parseDouble(b[1]), Double.parseDouble(a[1])));
     return lista;
 }
+public static boolean hayPartida(String user) {
+    return new File("datos/" + user + "/partida.dat").isFile();
+}
+
+public static void nueva(String user) throws ArchivoDanado {
+    Partida p = new Partida();
+    p.usuario = user;
+    p.nivel = 1;
+    p.puntos = 0;
+    p.estrellas = 0;
+    try {
+        guardar(new File("datos/" + user + "/partida.dat"), p);
+    } catch (Exception ex) {
+        throw new ArchivoDanado();
+    }
+}
+
+public static Partida leerJuego(String user) {
+    try (ObjectInputStream in = new ObjectInputStream(new FileInputStream("datos/" + user + "/partida.dat"))) {
+        return (Partida) in.readObject();
+    } catch (Exception ex) {
+        return null;
+    }
+}
+
+public static void borrarJuego(String user) {
+    new File("datos/" + user + "/partida.dat").delete();
+}
   }
