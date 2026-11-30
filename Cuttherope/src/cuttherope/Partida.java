@@ -10,5 +10,8 @@ package cuttherope;
  */
 import java.io.Serializable;
 public class Partida  implements Serializable{
-    
+    public String usuario;
+    public int puntos;
+    public int nivel;
+    public int estrellas;
 }
