@@ -65,6 +65,10 @@ public class Menu extends JFrame {
         JButton jugar = new JButton("Jugar.");
         jugar.setBounds(110, 120, 260, 52);
         estilo(jugar);
+        jugar.addActionListener(e -> {
+         new Jugar(user);
+        dispose();
+        });
         caja.add(jugar);
 
         JButton config = new JButton("Configuración.");
