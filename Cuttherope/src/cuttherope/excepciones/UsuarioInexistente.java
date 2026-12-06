@@ -8,9 +8,10 @@ package cuttherope.excepciones;
  *
  * @author ANGILI PALACIOS
  */
+import cuttherope.Idioma;
+
 public class UsuarioInexistente extends ErrorJuego {
-    public UsuarioInexistente(){
-        super("Usuario inexistente");
+    public UsuarioInexistente() {
+        super(Idioma.usuarioNoExiste());
     }
-    
 }

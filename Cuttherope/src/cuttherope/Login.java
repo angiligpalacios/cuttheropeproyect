@@ -13,6 +13,7 @@ import cuttherope.excepciones.ContrasenaIncorrecta;
 import cuttherope.excepciones.ErrorJuego;
 import cuttherope.excepciones.UsuarioInexistente;
 import cuttherope.datos.Datos;
+import cuttherope.datos.Preferencia;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
@@ -20,6 +21,7 @@ import javax.swing.*;
 public class Login extends JFrame{
     
 private JTextField usuario;
+
     private JPasswordField contrasena;
     private JButton ojo;
     private ImageIcon normal, tachado;
@@ -27,6 +29,8 @@ private JTextField usuario;
     private final Color cafe = new Color(141, 94, 52);
     private final Color oro = new Color(232, 210, 80);
     public Login() {
+        Idioma.cargar();
+        Sonido.fondoPrograma();
         setTitle("Cut the Rope");
         setSize(900, 600);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
@@ -44,6 +48,16 @@ private JTextField usuario;
         fondo.setLayout(null);
         setContentPane(fondo);
 
+        JButton idioma = new JButton(Idioma.ingles ? "Español" : "English");
+        idioma.setBounds(700, 18, 160, 42);
+        estilo(idioma);
+        idioma.addActionListener(e -> {
+            Idioma.cambiar(!Idioma.ingles);
+            dispose();
+            new Login();
+        });
+        fondo.add(idioma);
+
         JPanel caja = new JPanel(null) {
             @Override
             protected void paintComponent(Graphics g) {
@@ -54,10 +68,10 @@ private JTextField usuario;
             }
         };
         caja.setOpaque(false);
-        caja.setBounds(210, 8, 480, 555);
+        caja.setBounds(210, 70, 480, 500);
         fondo.add(caja);
 
-        JLabel titulo = new JLabel("INICIAR SESIÓN", SwingConstants.CENTER);
+        JLabel titulo = new JLabel(Idioma.t("INICIAR SESIÓN", "LOG IN"), SwingConstants.CENTER);
         titulo.setOpaque(true);
         titulo.setBackground(cafe);
         titulo.setForeground(oro);
@@ -65,7 +79,7 @@ private JTextField usuario;
         titulo.setBounds(0, 0, 480, 72);
         caja.add(titulo);
 
-        JLabel lblUsuario = new JLabel("Usuario:");
+        JLabel lblUsuario = new JLabel(Idioma.t("Usuario:", "User:"));
         lblUsuario.setFont(new Font("Arial", Font.BOLD, 18));
         lblUsuario.setForeground(Color.WHITE);
         lblUsuario.setBounds(36, 92, 140, 28);
@@ -80,7 +94,7 @@ private JTextField usuario;
         usuario.setBorder(BorderFactory.createLineBorder(Color.BLACK, 3));
         caja.add(usuario);
 
-        JLabel lblPass = new JLabel("Contraseña:");
+        JLabel lblPass = new JLabel(Idioma.t("Contraseña:", "Password:"));
         lblPass.setFont(new Font("Arial", Font.BOLD, 18));
         lblPass.setForeground(Color.WHITE);
         lblPass.setBounds(36, 176, 180, 28);
@@ -106,28 +120,26 @@ private JTextField usuario;
         ojo.addActionListener(e -> verContrasena());
         caja.add(ojo);
 
-        JButton iniciar = new JButton("Iniciar sesión");
-        iniciar.setBounds(125, 285, 230, 48);
+        JButton iniciar = new JButton(Idioma.t("Iniciar sesión", "Log in"));
+        iniciar.setBounds(125, 270, 230, 48);
         estilo(iniciar);
         iniciar.addActionListener(e -> iniciar());
         caja.add(iniciar);
 
-        JButton crear = new JButton("Crear Cuenta");
-        crear.setBounds(125, 348, 230, 48);
+        JButton crear = new JButton(Idioma.t("Crear Cuenta", "Create Account"));
+        crear.setBounds(125, 332, 230, 48);
         estilo(crear);
         crear.addActionListener(e -> crearCuenta());
         caja.add(crear);
 
-        JButton salir = new JButton("Salir Aplicacion.");
-        salir.setBounds(125, 411, 230, 48);
+        JButton salir = new JButton(Idioma.t("Salir Aplicacion.", "Exit App."));
+        salir.setBounds(125, 394, 230, 48);
         estilo(salir);
         salir.addActionListener(e -> System.exit(0));
         caja.add(salir);
 
         setVisible(true);
-    
-        
-}
+    }
     private void cargarOjo() {
         try {
             BufferedImage original = ImageIO.read(getClass().getResource("/cuttherope/imagenes/ver.png"));
@@ -189,7 +201,18 @@ private JTextField usuario;
             throw new ContrasenaIncorrecta();
         }
 
-        JOptionPane.showMessageDialog(this, "Bienvenido " + user);
+        boolean elegido = Idioma.ingles;
+        try {
+            Preferencia pref = Datos.leerPref(user);
+            if (pref != null) {
+                pref.idioma = elegido ? "en" : "es";
+                Datos.guardarPref(user, pref);
+            }
+        } catch (Exception ex) {
+        }
+        Idioma.entrar(user);
+        Idioma.cambiar(elegido);
+        JOptionPane.showMessageDialog(this, Idioma.t("Bienvenido ", "Welcome ") + user);
         Datos.sesion(user);
         new Menu(user);
         dispose();

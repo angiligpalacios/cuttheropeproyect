@@ -8,9 +8,10 @@ package cuttherope.excepciones;
  *
  * @author ANGILI PALACIOS
  */
+import cuttherope.Idioma;
+
 public class UsuarioConEspacios extends ErrorJuego {
-    public UsuarioConEspacios(){
-        super("El usuario no puede tener espacios");
+    public UsuarioConEspacios() {
+        super(Idioma.usuarioEspacios());
     }
-    
 }

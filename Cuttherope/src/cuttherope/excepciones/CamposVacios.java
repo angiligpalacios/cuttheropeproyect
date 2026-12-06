@@ -8,8 +8,10 @@ package cuttherope.excepciones;
  *
  * @author ANGILI PALACIOS
  */
-public class CamposVacios extends ErrorJuego{
-    public CamposVacios(){
-        super("Campos Vacios");
+import cuttherope.Idioma;
+
+public class CamposVacios extends ErrorJuego {
+    public CamposVacios() {
+        super(Idioma.camposVacios());
     }
 }

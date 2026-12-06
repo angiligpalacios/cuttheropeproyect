@@ -9,103 +9,105 @@ package cuttherope;
  * @author ANGILI PALACIOS
  */
 import cuttherope.datos.Datos;
+import cuttherope.datos.Perfil;
 import java.awt.*;
 import javax.swing.*;
+
 public class Menu extends JFrame {
+
     private String user;
     private final Color cafe = new Color(141, 94, 52);
     private final Color oro = new Color(232, 210, 80);
+    private final Color barra = new Color(168, 114, 52);
 
     public Menu(String user) {
         this.user = user;
+        Idioma.entrar(user);
+        Sonido.fondoUsuario(user);
+        String nombre = user;
+        Perfil perfil = Datos.leer(user);
+        if (perfil != null && perfil.nombre != null && !perfil.nombre.isEmpty()) {
+            nombre = perfil.nombre;
+        }
+
         setTitle("Cut the Rope");
-        setSize(900, 600);
+        setSize(900, 680);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setResizable(false);
 
-        JPanel fondo = new JPanel() {
+        JPanel fondo = new JPanel(null) {
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
                 ImageIcon img = new ImageIcon(getClass().getResource("/cuttherope/imagenes/Imagendefondo.jpg"));
-                g.drawImage(img.getImage(), 0, 0, getWidth(), getHeight(), this);
-            }
-        };
-        fondo.setLayout(null);
-        setContentPane(fondo);
-
-        JPanel caja = new JPanel(null) {
-            @Override
-            protected void paintComponent(Graphics g) {
+                if (img.getImage() != null) {
+                    g.drawImage(img.getImage(), 0, 0, getWidth(), getHeight(), this);
+                }
                 Graphics2D g2 = (Graphics2D) g.create();
-                g2.setColor(new Color(0, 0, 0, 140));
-                g2.fillRect(0, 0, getWidth(), getHeight());
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(barra);
+                g2.fillRect(70, 28, 760, 72);
+                g2.setColor(oro);
+                g2.setFont(new Font("Serif", Font.BOLD, 42));
+                String t = Idioma.menuPrincipal();
+                int tx = 70 + (760 - g2.getFontMetrics().stringWidth(t)) / 2;
+                g2.drawString(t, tx, 78);
                 g2.dispose();
             }
         };
-        caja.setOpaque(false);
-        caja.setBounds(210, 8, 480, 555);
-        fondo.add(caja);
+        setContentPane(fondo);
 
-        JLabel titulo = new JLabel("MENU PRINCIPAL", SwingConstants.CENTER);
-        titulo.setOpaque(true);
-        titulo.setBackground(cafe);
-        titulo.setForeground(oro);
-        titulo.setFont(new Font("Arial", Font.BOLD, 32));
-        titulo.setBounds(0, 0, 480, 70);
-        caja.add(titulo);
+        JLabel nom = new JLabel(nombre, SwingConstants.CENTER);
+        nom.setBounds(200, 112, 500, 32);
+        nom.setForeground(Color.WHITE);
+        nom.setFont(new Font("Arial", Font.BOLD, 20));
+        fondo.add(nom);
 
-        JLabel nombre = new JLabel(user, SwingConstants.CENTER);
-        nombre.setFont(new Font("Arial", Font.BOLD, 16));
-        nombre.setForeground(Color.WHITE);
-        nombre.setBounds(0, 78, 480, 24);
-        caja.add(nombre);
-
-        JButton jugar = new JButton("Jugar.");
-        jugar.setBounds(110, 120, 260, 52);
+        JButton jugar = new JButton(Idioma.jugar());
+        jugar.setBounds(280, 165, 340, 58);
         estilo(jugar);
         jugar.addActionListener(e -> {
-         new Jugar(user);
-        dispose();
+            dispose();
+            new Jugar(user);
         });
-        caja.add(jugar);
+        fondo.add(jugar);
 
-        JButton config = new JButton("Configuración.");
-        config.setBounds(110, 190, 260, 52);
+        JButton config = new JButton(Idioma.configuracion());
+        config.setBounds(280, 240, 340, 58);
         estilo(config);
         config.addActionListener(e -> {
-         new Configuracion(user);
-         dispose();
-            });
-         caja.add(config);
-       
-        JButton estad = new JButton("<html><center>Estadisticas Y<br>Clasificación.</center></html>");
-        estad.setBounds(110, 260, 260, 62);
+            dispose();
+            new Configuracion(user);
+        });
+        fondo.add(config);
+
+        JButton estad = new JButton(Idioma.estadisticas());
+        estad.setBounds(280, 315, 340, 70);
         estilo(estad);
         estad.addActionListener(e -> {
-        new Estadistica(user);
-        dispose();
+            dispose();
+            new Estadistica(user);
         });
-        caja.add(estad);
+        fondo.add(estad);
 
-        JButton cerrar = new JButton("Cerrar sesión.");
-        cerrar.setBounds(110, 340, 260, 52);
+        JButton cerrar = new JButton(Idioma.cerrarSesion());
+        cerrar.setBounds(280, 402, 340, 58);
         estilo(cerrar);
         cerrar.addActionListener(e -> cerrar());
-        caja.add(cerrar);
+        fondo.add(cerrar);
 
-        JButton salir = new JButton("Salir Aplicacion.");
-        salir.setBounds(110, 410, 260, 52);
+        JButton salir = new JButton(Idioma.salirApp());
+        salir.setBounds(280, 477, 340, 58);
         estilo(salir);
         salir.addActionListener(e -> salir());
-        caja.add(salir);
+        fondo.add(salir);
 
         setVisible(true);
     }
 
     private void estilo(JButton b) {
-        b.setFont(new Font("Arial", Font.BOLD, 18));
+        b.setFont(new Font("Arial", Font.BOLD, 20));
         b.setForeground(oro);
         b.setBackground(cafe);
         b.setOpaque(true);

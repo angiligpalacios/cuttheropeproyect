@@ -8,8 +8,10 @@ package cuttherope.excepciones;
  *
  * @author ANGILI PALACIOS
  */
-public class ContrasenasNoCoinciden extends ErrorJuego{
- public ContrasenasNoCoinciden() {
-        super("Las contraseñas no coinciden");
-    }   
+import cuttherope.Idioma;
+
+public class ContrasenasNoCoinciden extends ErrorJuego {
+    public ContrasenasNoCoinciden() {
+        super(Idioma.clavesDistintas());
+    }
 }

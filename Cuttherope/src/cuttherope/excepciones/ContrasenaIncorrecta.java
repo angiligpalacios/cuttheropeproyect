@@ -8,9 +8,10 @@ package cuttherope.excepciones;
  *
  * @author ANGILI PALACIOS
  */
+import cuttherope.Idioma;
+
 public class ContrasenaIncorrecta extends ErrorJuego {
-    public ContrasenaIncorrecta(){
-        super("Contraseña incorrecta");
+    public ContrasenaIncorrecta() {
+        super(Idioma.claveMala());
     }
-    
 }

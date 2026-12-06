@@ -9,7 +9,7 @@ package cuttherope;
  * @author ANGILI PALACIOS
  */
 import cuttherope.datos.Datos;
-import cuttherope.datos.Partida;
+import cuttherope.datos.Mapa;
 import cuttherope.datos.Perfil;
 import cuttherope.excepciones.ArchivoDanado;
 import java.awt.*;
@@ -23,6 +23,8 @@ public class Jugar extends JFrame {
 
     public Jugar(String user) {
         this.user = user;
+        Idioma.entrar(user);
+        Sonido.fondoUsuario(user);
         setTitle("Cut the Rope");
         setSize(900, 600);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
@@ -55,7 +57,7 @@ public class Jugar extends JFrame {
         caja.setBounds(210, 8, 480, 555);
         fondo.add(caja);
 
-        JLabel titulo = new JLabel("JUGAR", SwingConstants.CENTER);
+        JLabel titulo = new JLabel(Idioma.t("JUGAR", "PLAY"), SwingConstants.CENTER);
         titulo.setOpaque(true);
         titulo.setBackground(cafe);
         titulo.setForeground(oro);
@@ -84,7 +86,7 @@ public class Jugar extends JFrame {
             }
         };
         cara.setOpaque(false);
-        cara.setBounds(197, 82, 90, 96);
+        cara.setBounds(197, 78, 90, 90);
         caja.add(cara);
 
         String nombre = user;
@@ -94,65 +96,92 @@ public class Jugar extends JFrame {
         JLabel lbl = new JLabel(nombre, SwingConstants.CENTER);
         lbl.setFont(new Font("Arial", Font.BOLD, 18));
         lbl.setForeground(Color.WHITE);
-        lbl.setBounds(0, 182, 480, 28);
+        lbl.setBounds(0, 168, 480, 26);
         caja.add(lbl);
 
-        JButton nueva = new JButton("Nueva Partida.");
-        nueva.setBounds(115, 236, 250, 50);
-        estilo(nueva);
-        nueva.addActionListener(e -> nueva());
-        caja.add(nueva);
-
-        JButton continuar = new JButton("Continuar Partida");
-        continuar.setBounds(115, 308, 250, 50);
-        estilo(continuar);
-        continuar.addActionListener(e -> continuar());
-        caja.add(continuar);
-
-        JButton eliminar = new JButton("Eliminar Partida.");
-        eliminar.setBounds(115, 380, 250, 50);
-        estilo(eliminar);
-        eliminar.addActionListener(e -> eliminar());
-        caja.add(eliminar);
+        ranura(caja, 1, 210);
+        ranura(caja, 2, 318);
+        ranura(caja, 3, 426);
 
         setVisible(true);
     }
 
-    private void nueva() {
-        try {
-            if (Datos.hayPartida(user)) {
-                int r = JOptionPane.showConfirmDialog(this, "Ya hay una partida. ¿Deseas reemplazarla?", "Nueva partida", JOptionPane.YES_NO_OPTION);
-                if (r != JOptionPane.YES_OPTION) {
-                    return;
-                }
+    private void ranura(JPanel caja, int n, int y) {
+        boolean hay = Datos.ocupada(user, n);
+        Mapa m = Datos.mapaDe(user, n);
+
+        JLabel titulo = new JLabel(Idioma.t("Partida ", "Game ") + n);
+        titulo.setFont(new Font("Arial", Font.BOLD, 18));
+        titulo.setForeground(oro);
+        titulo.setBounds(36, y, 200, 26);
+        caja.add(titulo);
+
+        JLabel info = new JLabel(detalle(m, hay));
+        info.setFont(new Font("Arial", Font.BOLD, 14));
+        info.setForeground(Color.WHITE);
+        info.setBounds(36, y + 28, 210, 22);
+        caja.add(info);
+
+        JButton jugar = new JButton(hay ? Idioma.t("Jugar", "Play") : Idioma.t("Nueva", "New"));
+        jugar.setBounds(260, y, 180, 36);
+        estilo(jugar);
+        jugar.setFont(new Font("Arial", Font.BOLD, 16));
+        jugar.addActionListener(e -> abrir(n, hay));
+        caja.add(jugar);
+
+        if (hay) {
+            JButton borrar = new JButton(Idioma.t("Borrar", "Delete"));
+            borrar.setBounds(260, y + 42, 180, 32);
+            estilo(borrar);
+            borrar.setFont(new Font("Arial", Font.BOLD, 14));
+            borrar.addActionListener(e -> borrar(caja, n));
+            caja.add(borrar);
+        }
+    }
+
+    private String detalle(Mapa m, boolean hay) {
+        if (!hay || m == null || m.puntos == null || m.estrellas == null) {
+            return Idioma.t("Vacía", "Empty");
+        }
+        int est = 0;
+        int nivel = 0;
+        for (int i = 0; i < 5; i++) {
+            est += m.estrellas[i];
+            if (m.puntos[i] > 0 || m.estrellas[i] > 0) {
+                nivel = i + 1;
             }
-            Datos.nueva(user);
-            JOptionPane.showMessageDialog(this, "Partida nueva. Nivel 1");
+        }
+        if (nivel == 0) {
+            return Idioma.t("Nueva, sin niveles", "New, no levels yet");
+        }
+        return Idioma.t("Nivel ", "Level ") + nivel + "   " + est + " " + Idioma.t("estrellas", "stars");
+    }
+
+    private void abrir(int n, boolean hay) {
+        try {
+            Datos.usar(n);
+            if (!hay) {
+                Datos.nueva(user);
+            }
+            new Niveles(user);
+            dispose();
         } catch (ArchivoDanado ex) {
-            JOptionPane.showMessageDialog(this, "No se pudo guardar la partida");
+            JOptionPane.showMessageDialog(this, Idioma.t("No se pudo guardar la partida", "Could not save the game"));
         }
     }
 
-    private void continuar() {
-        Partida p = Datos.leerJuego(user);
-        if (p == null) {
-            JOptionPane.showMessageDialog(this, "No hay una partida guardada");
-            return;
-        }
-        JOptionPane.showMessageDialog(this, "Continuando nivel " + p.nivel);
-    }
-
-    private void eliminar() {
-        if (!Datos.hayPartida(user)) {
-            JOptionPane.showMessageDialog(this, "No hay una partida guardada");
-            return;
-        }
-        int r = JOptionPane.showConfirmDialog(this, "¿Eliminar la partida guardada?", "Eliminar", JOptionPane.YES_NO_OPTION);
+    private void borrar(JPanel caja, int n) {
+        int r = JOptionPane.showConfirmDialog(this,
+                Idioma.t("¿Borrar la partida ", "Delete game ") + n + "?",
+                Idioma.t("Borrar", "Delete"),
+                JOptionPane.YES_NO_OPTION);
         if (r != JOptionPane.YES_OPTION) {
             return;
         }
+        Datos.usar(n);
         Datos.borrarJuego(user);
-        JOptionPane.showMessageDialog(this, "Partida eliminada");
+        dispose();
+        new Jugar(user);
     }
 
     private void volver() {

@@ -9,6 +9,7 @@ package cuttherope;
  * @author ANGILI PALACIOS
  */
 import cuttherope.datos.Datos;
+import cuttherope.datos.Preferencia;
 import cuttherope.excepciones.CamposVacios;
 import cuttherope.excepciones.ContrasenaInvalida;
 import cuttherope.excepciones.ContrasenasNoCoinciden;
@@ -42,6 +43,8 @@ public class Registro extends JFrame {
     private final Color verde = new Color(30, 160, 40);
 
     public Registro() {
+        Idioma.cargar();
+        Sonido.fondoPrograma();
         setTitle("Cut the Rope");
         setSize(900, 680);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
@@ -59,6 +62,22 @@ public class Registro extends JFrame {
         fondo.setLayout(null);
         setContentPane(fondo);
 
+        JButton idioma = new JButton(Idioma.ingles ? "Español" : "English");
+        idioma.setBounds(700, 18, 160, 42);
+        idioma.setFont(new Font("Arial", Font.BOLD, 16));
+        idioma.setForeground(oro);
+        idioma.setBackground(cafe);
+        idioma.setOpaque(true);
+        idioma.setFocusPainted(false);
+        idioma.setBorder(BorderFactory.createLineBorder(Color.BLACK, 3));
+        idioma.setUI(new javax.swing.plaf.basic.BasicButtonUI());
+        idioma.addActionListener(e -> {
+            Idioma.cambiar(!Idioma.ingles);
+            dispose();
+            new Registro();
+        });
+        fondo.add(idioma);
+
         JPanel caja = new JPanel(null) {
             @Override
             protected void paintComponent(Graphics g) {
@@ -69,10 +88,10 @@ public class Registro extends JFrame {
             }
         };
         caja.setOpaque(false);
-        caja.setBounds(205, 8, 490, 640);
+        caja.setBounds(205, 70, 490, 590);
         fondo.add(caja);
 
-        JLabel titulo = new JLabel("CREAR CUENTA", SwingConstants.CENTER);
+        JLabel titulo = new JLabel(Idioma.t("CREAR CUENTA", "CREATE ACCOUNT"), SwingConstants.CENTER);
         titulo.setOpaque(true);
         titulo.setBackground(cafe);
         titulo.setForeground(oro);
@@ -91,7 +110,7 @@ public class Registro extends JFrame {
         atras.addActionListener(e -> volver());
         caja.add(atras);
 
-        JLabel lblNombre = new JLabel("Nombre Completo:");
+        JLabel lblNombre = new JLabel(Idioma.t("Nombre Completo:", "Full name:"));
         lblNombre.setFont(new Font("Arial", Font.BOLD, 16));
         lblNombre.setForeground(Color.WHITE);
         lblNombre.setBounds(32, 74, 220, 24);
@@ -102,7 +121,7 @@ public class Registro extends JFrame {
         campo(nombre);
         caja.add(nombre);
 
-        JLabel lblUsuario = new JLabel("Usuario:");
+        JLabel lblUsuario = new JLabel(Idioma.t("Usuario:", "User:"));
         lblUsuario.setFont(new Font("Arial", Font.BOLD, 16));
         lblUsuario.setForeground(Color.WHITE);
         lblUsuario.setBounds(32, 138, 140, 24);
@@ -113,7 +132,7 @@ public class Registro extends JFrame {
         campo(usuario);
         caja.add(usuario);
 
-        JLabel lblPass = new JLabel("Contraseña:");
+        JLabel lblPass = new JLabel(Idioma.t("Contraseña:", "Password:"));
         lblPass.setFont(new Font("Arial", Font.BOLD, 16));
         lblPass.setForeground(Color.WHITE);
         lblPass.setBounds(32, 202, 180, 24);
@@ -125,7 +144,7 @@ public class Registro extends JFrame {
         contrasena.setEchoChar('•');
         caja.add(contrasena);
 
-        JLabel lblConf = new JLabel("Confirmar Contraseña:");
+        JLabel lblConf = new JLabel(Idioma.t("Confirmar Contraseña:", "Confirm password:"));
         lblConf.setFont(new Font("Arial", Font.BOLD, 16));
         lblConf.setForeground(Color.WHITE);
         lblConf.setBounds(32, 266, 260, 24);
@@ -150,17 +169,17 @@ public class Registro extends JFrame {
         ojo2.addActionListener(e -> ver(2));
         caja.add(ojo2);
 
-        JLabel lblReq = new JLabel("Requisitos de Contraseña:");
+        JLabel lblReq = new JLabel(Idioma.t("Requisitos de Contraseña:", "Password requirements:"));
         lblReq.setFont(new Font("Arial", Font.BOLD, 14));
         lblReq.setForeground(Color.RED);
-        lblReq.setBounds(32, 334, 280, 22);
+        lblReq.setBounds(32, 334, 360, 22);
         caja.add(lblReq);
 
-        c8 = requisito("Mínimo 8 caracteres.", 356);
-        cMay = requisito("Mínimo una letra mayúscula.", 376);
-        cMin = requisito("Mínimo una letra minúscula.", 396);
-        cNum = requisito("Mínimo un número.", 416);
-        cSim = requisito("Mínimo un símbolo.", 436);
+        c8 = requisito(Idioma.t("Mínimo 8 caracteres.", "At least 8 characters."), 356);
+        cMay = requisito(Idioma.t("Mínimo una letra mayúscula.", "At least one uppercase letter."), 376);
+        cMin = requisito(Idioma.t("Mínimo una letra minúscula.", "At least one lowercase letter."), 396);
+        cNum = requisito(Idioma.t("Mínimo un número.", "At least one number."), 416);
+        cSim = requisito(Idioma.t("Mínimo un símbolo.", "At least one symbol."), 436);
         caja.add(c8);
         caja.add(cMay);
         caja.add(cMin);
@@ -173,7 +192,7 @@ public class Registro extends JFrame {
             public void changedUpdate(DocumentEvent e) { requisitos(); }
         });
 
-        JButton crear = new JButton("Crear Cuenta");
+        JButton crear = new JButton(Idioma.t("Crear Cuenta", "Create Account"));
         crear.setBounds(145, 478, 200, 44);
         estilo(crear);
         crear.addActionListener(e -> crear());
@@ -194,7 +213,7 @@ public class Registro extends JFrame {
         JLabel lb = new JLabel(texto);
         lb.setFont(new Font("Arial", Font.BOLD, 14));
         lb.setForeground(Color.RED);
-        lb.setBounds(32, y, 360, 20);
+        lb.setBounds(32, y, 420, 20);
         return lb;
     }
 
@@ -249,8 +268,8 @@ public class Registro extends JFrame {
             ver2 = !ver2;
             confirmar.setEchoChar(ver2 ? (char) 0 : '•');
             ojo2.setIcon(ver2 ? normal : tachado);
-        }   
-}
+        }
+    }
     private void requisitos() {
         String p = new String(contrasena.getPassword());
         c8.setForeground(p.length() >= 8 ? verde : Color.RED);
@@ -300,7 +319,6 @@ public class Registro extends JFrame {
         return p.length() >= 8 && mayus(p) && minus(p) && numero(p) && simbolo(p);
     }
 
-    // Crea la cuenta solo si el usuario es valido y la contrasena cumple todo.
     private void crear() {
         try {
             String nom = nombre.getText().trim();
@@ -322,7 +340,18 @@ public class Registro extends JFrame {
             }
 
             Datos.crear(user, nom, pass);
-            JOptionPane.showMessageDialog(this, "Cuenta creada");
+            boolean elegido = Idioma.ingles;
+            try {
+                Preferencia pref = Datos.leerPref(user);
+                if (pref != null) {
+                    pref.idioma = elegido ? "en" : "es";
+                    Datos.guardarPref(user, pref);
+                }
+            } catch (Exception ex) {
+            }
+            Idioma.entrar(user);
+            Idioma.cambiar(elegido);
+            JOptionPane.showMessageDialog(this, Idioma.t("Cuenta creada", "Account created"));
             volver();
         } catch (ErrorJuego ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());

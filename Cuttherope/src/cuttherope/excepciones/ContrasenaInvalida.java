@@ -8,8 +8,10 @@ package cuttherope.excepciones;
  *
  * @author ANGILI PALACIOS
  */
-public class ContrasenaInvalida extends ErrorJuego{
- public ContrasenaInvalida() {
-        super("La contraseña no cumple los requisitos");
-    }   
+import cuttherope.Idioma;
+
+public class ContrasenaInvalida extends ErrorJuego {
+    public ContrasenaInvalida() {
+        super(Idioma.claveInvalida());
+    }
 }

@@ -10,5 +10,6 @@ package cuttherope.datos;
  */
 import java.io.Serializable;
 public class Mapa implements Serializable{
-    
+  public int[] puntos = new int[5];
+    public int[] estrellas = new int[5];  
 }

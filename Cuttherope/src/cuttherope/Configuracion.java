@@ -18,32 +18,32 @@ import cuttherope.excepciones.ContrasenaInvalida;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
-import javax.sound.sampled.*;
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
-public class Configuracion extends JFrame {
- private String user;
-    private Preferencia pref;
-private int[] guardado = {0, 0, 0, 0};
-private int[] editor = {0, 0, 0, 0};
-private int elegido = -1;
-private boolean ingles, cargando = true, ver1, ver2;
 
-private JPanel cara, vista, pDatos, pAvatar, pAudio, pIdioma;
-private JButton[] presets = new JButton[10];
-private JTextField nombreCompleto;
-private JPasswordField actual, nueva;
-private JButton ojo1, ojo2, tabDatos, tabAvatar, tabAudio, tabIdioma;
-private JButton guardarNombre, cambiar, guardarAvatar, escuchar;
-private ImageIcon normal, tachado;
-private JLabel lblUsuario, lblFecha, lblUltima;
-private JLabel c8, cMay, cMin, cNum, cSim;
-private JLabel titulo, tUsuario, tFecha, tUltima, tNombre, tActual, tNueva, tReq;
-private JLabel tAvatar, tColor, tRopa, tGorro, tExp, tMusica, tVolM, tVolE, tIdioma;
-private JComboBox<String> color, ropa, gorro, expresion, musicaBox, idiomaBox;
-private JSlider volMusica, volEfecto;
-private JCheckBox musicaOn, silencio;;
+public class Configuracion extends JFrame {
+    private String user;
+    private Preferencia pref;
+    private int[] guardado = {0, 0, 0, 0};
+    private int[] editor = {0, 0, 0, 0};
+    private int elegido = -1;
+    private boolean ingles, cargando = true, ver1, ver2;
+
+    private JPanel cara, vista, pDatos, pAvatar, pAudio, pIdioma;
+    private JButton[] presets = new JButton[10];
+    private JTextField nombreCompleto;
+    private JPasswordField actual, nueva;
+    private JButton ojo1, ojo2, tabDatos, tabAvatar, tabAudio, tabIdioma;
+    private JButton guardarNombre, cambiar, guardarAvatar;
+    private ImageIcon normal, tachado;
+    private JLabel lblUsuario, lblFecha, lblUltima;
+    private JLabel c8, cMay, cMin, cNum, cSim;
+    private JLabel titulo, tUsuario, tFecha, tUltima, tNombre, tActual, tNueva, tReq;
+    private JLabel tAvatar, tColor, tRopa, tGorro, tExp, tMusica, tVolM, tVolE, tIdioma;
+    private JComboBox<String> color, ropa, gorro, expresion, musicaBox, idiomaBox;
+    private JSlider volMusica, volEfecto;
+    private JCheckBox musicaOn, silencio;
 
     private final Color cafe = new Color(141, 94, 52);
     private final Color oro = new Color(232, 210, 80);
@@ -57,6 +57,8 @@ private JCheckBox musicaOn, silencio;;
         this.user = user;
         pref = Datos.leerPref(user);
         ingles = "en".equals(pref.idioma);
+        Idioma.entrar(user);
+        Idioma.cambiar(ingles);
         Perfil perfil = Datos.leer(user);
         String codigo = "0|0|0|1";
         if (perfil != null && perfil.avatar != null && !perfil.avatar.isEmpty()) {
@@ -249,68 +251,69 @@ private JCheckBox musicaOn, silencio;;
         pDatos.add(cambiar);
     }
 
-   private void armarAvatar() {
-    tAvatar = new JLabel("", SwingConstants.CENTER);
-    tAvatar.setFont(new Font("Arial", Font.BOLD, 18));
-    tAvatar.setForeground(Color.WHITE);
-    tAvatar.setBounds(0, 0, 550, 28);
-    pAvatar.add(tAvatar);
+    private void armarAvatar() {
+        tAvatar = new JLabel("", SwingConstants.CENTER);
+        tAvatar.setFont(new Font("Arial", Font.BOLD, 18));
+        tAvatar.setForeground(Color.WHITE);
+        tAvatar.setBounds(0, 0, 550, 28);
+        pAvatar.add(tAvatar);
 
-    for (int i = 0; i < base.length; i++) {
-        final int n = i;
-        JButton b = new JButton() {
+        for (int i = 0; i < base.length; i++) {
+            final int n = i;
+            JButton b = new JButton() {
+                @Override
+                protected void paintComponent(Graphics g) {
+                    super.paintComponent(g);
+                    AvatarDibujo.pintar(g, 14, 8, 40, base[n][0], base[n][1], base[n][2], base[n][3]);
+                }
+            };
+            int fila = i / 5;
+            int col = i % 5;
+            b.setBounds(30 + col * 102, 34 + fila * 68, 70, 58);
+            b.setBackground(cafe);
+            b.setFocusPainted(false);
+            b.setUI(new javax.swing.plaf.basic.BasicButtonUI());
+            b.addActionListener(e -> elegir(n));
+            presets[i] = b;
+            pAvatar.add(b);
+            if (igual(base[i], guardado)) {
+                elegido = i;
+            }
+        }
+
+        tColor = etiqueta(pAvatar, 30, 186, 200, 22);
+        tRopa = etiqueta(pAvatar, 290, 186, 220, 22);
+        tGorro = etiqueta(pAvatar, 30, 262, 200, 22);
+        tExp = etiqueta(pAvatar, 290, 262, 220, 22);
+        color = combo(pAvatar, new String[]{"Verde", "Rosa", "Rojo", "Naranja", "Azul", "Morado", "Amarillo", "Cafe"}, 30, 210, 220);
+        ropa = combo(pAvatar, new String[]{"Ninguna", "Bufanda", "Capa", "Lazo"}, 290, 210, 220);
+        gorro = combo(pAvatar, new String[]{"Ninguno", "Gorro", "Corona", "Fiesta"}, 30, 286, 220);
+        expresion = combo(pAvatar, new String[]{"Normal", "Feliz", "Enojado", "Sorpresa"}, 290, 286, 220);
+        ponerCombos();
+        color.addActionListener(e -> cambioCombo());
+        ropa.addActionListener(e -> cambioCombo());
+        gorro.addActionListener(e -> cambioCombo());
+        expresion.addActionListener(e -> cambioCombo());
+        marcar();
+
+        vista = new JPanel() {
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
-                AvatarDibujo.pintar(g, 14, 8, 40, base[n][0], base[n][1], base[n][2], base[n][3]);
+                AvatarDibujo.pintar(g, 8, 0, 140, editor[0], editor[1], editor[2], editor[3]);
             }
         };
-        int fila = i / 5;
-        int col = i % 5;
-        b.setBounds(30 + col * 102, 34 + fila * 68, 70, 58);
-        b.setBackground(cafe);
-        b.setFocusPainted(false);
-        b.setUI(new javax.swing.plaf.basic.BasicButtonUI());
-        b.addActionListener(e -> elegir(n));
-        presets[i] = b;
-        pAvatar.add(b);
-        if (igual(base[i], guardado)) {
-            elegido = i;
-        }
+        vista.setOpaque(false);
+        vista.setBounds(195, 322, 160, 148);
+        pAvatar.add(vista);
+
+        guardarAvatar = new JButton();
+        guardarAvatar.setBounds(165, 478, 220, 42);
+        estilo(guardarAvatar, 16);
+        guardarAvatar.addActionListener(e -> guardarAvatar());
+        pAvatar.add(guardarAvatar);
     }
 
-    tColor = etiqueta(pAvatar, 30, 186, 200, 22);
-    tRopa = etiqueta(pAvatar, 290, 186, 220, 22);
-    tGorro = etiqueta(pAvatar, 30, 262, 200, 22);
-    tExp = etiqueta(pAvatar, 290, 262, 220, 22);
-    color = combo(pAvatar, new String[]{"Verde", "Rosa", "Rojo", "Naranja", "Azul", "Morado", "Amarillo", "Cafe"}, 30, 210, 220);
-    ropa = combo(pAvatar, new String[]{"Ninguna", "Bufanda", "Capa", "Lazo"}, 290, 210, 220);
-    gorro = combo(pAvatar, new String[]{"Ninguno", "Gorro", "Corona", "Fiesta"}, 30, 286, 220);
-    expresion = combo(pAvatar, new String[]{"Normal", "Feliz", "Enojado", "Sorpresa"}, 290, 286, 220);
-    ponerCombos();
-    color.addActionListener(e -> cambioCombo());
-    ropa.addActionListener(e -> cambioCombo());
-    gorro.addActionListener(e -> cambioCombo());
-    expresion.addActionListener(e -> cambioCombo());
-    marcar();
-
-    vista = new JPanel() {
-        @Override
-        protected void paintComponent(Graphics g) {
-            super.paintComponent(g);
-            AvatarDibujo.pintar(g, 8, 0, 140, editor[0], editor[1], editor[2], editor[3]);
-        }
-    };
-    vista.setOpaque(false);
-    vista.setBounds(195, 322, 160, 148);
-    pAvatar.add(vista);
-
-    guardarAvatar = new JButton();
-    guardarAvatar.setBounds(165, 478, 220, 42);
-    estilo(guardarAvatar, 16);
-    guardarAvatar.addActionListener(e -> guardarAvatar());
-    pAvatar.add(guardarAvatar);
-}
     private void armarAudio() {
         tMusica = etiqueta(pAudio, 30, 8, 460, 24);
         musicaBox = combo(pAudio, new String[]{"Candy", "Bosque", "Noche", "Fiesta", "Estrellas", "Victoria"}, 30, 36, 490);
@@ -330,8 +333,12 @@ private JCheckBox musicaOn, silencio;;
 
         musicaOn = check(30, 320);
         silencio = check(30, 356);
-        musicaOn.setSelected(pref.musica);
-        silencio.setSelected(pref.volumenMusica == 0 && pref.volumenEfectos == 0);
+        boolean silenciadoInicial = pref.volumenMusica == 0 && pref.volumenEfectos == 0 && !pref.musica;
+        silencio.setSelected(silenciadoInicial);
+        musicaOn.setSelected(!silenciadoInicial && pref.musica);
+
+        actualizarEstadoAudio();
+
         musicaOn.addActionListener(e -> guardarAudio());
         silencio.addActionListener(e -> {
             if (silencio.isSelected()) {
@@ -339,16 +346,46 @@ private JCheckBox musicaOn, silencio;;
                 volEfecto.setValue(0);
                 musicaOn.setSelected(false);
             }
+            actualizarEstadoAudio();
             guardarAudio();
         });
-        volMusica.addChangeListener(e -> guardarAudio());
-        volEfecto.addChangeListener(e -> guardarAudio());
+        volMusica.addChangeListener(e -> {
+            if (silencio.isSelected()) {
+                return;
+            }
+            if (volMusica.getValue() > 0 && volMusica.getValueIsAdjusting()) {
+                musicaOn.setSelected(true);
+            }
+            guardarAudio();
+        });
+        volEfecto.addChangeListener(e -> {
+            if (silencio.isSelected()) {
+                return;
+            }
+            guardarAudio();
+            if (!volEfecto.getValueIsAdjusting()) {
+                Sonido.efecto(volEfecto.getValue());
+            }
+        });
+    }
 
-        escuchar = new JButton();
-        escuchar.setBounds(175, 410, 200, 42);
-        estilo(escuchar, 16);
-        escuchar.addActionListener(e -> escuchar());
-        pAudio.add(escuchar);
+    private void actualizarEstadoAudio() {
+        boolean bloqueado = silencio != null && silencio.isSelected();
+        if (bloqueado && musicaOn != null) {
+            musicaOn.setSelected(false);
+        }
+        if (musicaOn != null) {
+            musicaOn.setEnabled(!bloqueado);
+        }
+        if (volMusica != null) {
+            volMusica.setEnabled(!bloqueado);
+        }
+        if (volEfecto != null) {
+            volEfecto.setEnabled(!bloqueado);
+        }
+        if (musicaBox != null) {
+            musicaBox.setEnabled(!bloqueado);
+        }
     }
 
     private void armarIdioma() {
@@ -362,6 +399,8 @@ private JCheckBox musicaOn, silencio;;
             ingles = idiomaBox.getSelectedIndex() == 1;
             pref.idioma = ingles ? "en" : "es";
             Datos.guardarPref(user, pref);
+            Idioma.entrar(user);
+            Idioma.cambiar(ingles);
             textos();
         });
     }
@@ -397,7 +436,6 @@ private JCheckBox musicaOn, silencio;;
         tVolE.setText(ingles ? "Sound effect volume:" : "Volumen de Efecto de Sonido:");
         musicaOn.setText(ingles ? "Music on." : "Musica activada.");
         silencio.setText(ingles ? "Mute all." : "Silenciar Todo.");
-        escuchar.setText(ingles ? "Preview." : "Escuchar.");
         tIdioma.setText(ingles ? "Select a language:" : "Selecciona un idioma:");
         requisitos();
     }
@@ -478,6 +516,8 @@ private JCheckBox musicaOn, silencio;;
         pref.musica = musicaOn.isSelected() && !silencio.isSelected();
         pref.pista = String.valueOf(musicaBox.getSelectedIndex());
         Datos.guardarPref(user, pref);
+        Sonido.ponerEfectos(pref.volumenEfectos);
+        Sonido.fondo(musicaBox.getSelectedIndex(), pref.musica ? pref.volumenMusica : 0, pref.musica);
     }
 
     private void requisitos() {
@@ -538,27 +578,6 @@ private JCheckBox musicaOn, silencio;;
             aviso(ingles ? "Password does not meet the requirements" : "La contraseña no cumple los requisitos");
         } catch (ArchivoDanado ex) {
             aviso(ingles ? "Could not save the file" : "No se pudo leer el archivo");
-        }
-    }
-
-    private void escuchar() {
-        int nota = 420 + musicaBox.getSelectedIndex() * 50;
-        new Thread(() -> tono(nota)).start();
-    }
-
-    private void tono(int hz) {
-        float sr = 44100f;
-        byte[] buf = new byte[(int) sr / 2];
-        for (int i = 0; i < buf.length; i++) {
-            buf[i] = (byte) (Math.sin(2 * Math.PI * i * hz / sr) * 80);
-        }
-        AudioFormat af = new AudioFormat(sr, 8, 1, true, false);
-        try (SourceDataLine linea = AudioSystem.getSourceDataLine(af)) {
-            linea.open(af);
-            linea.start();
-            linea.write(buf, 0, buf.length);
-            linea.drain();
-        } catch (Exception ex) {
         }
     }
 
@@ -691,5 +710,5 @@ private JCheckBox musicaOn, silencio;;
 
     private void aviso(String mensaje) {
         JOptionPane.showMessageDialog(this, mensaje);
-    }   
+    }
 }
