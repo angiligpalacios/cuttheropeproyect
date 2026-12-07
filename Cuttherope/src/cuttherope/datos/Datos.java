@@ -8,6 +8,7 @@ package cuttherope.datos;
  *
  * @author ANGILI PALACIOS
  */
+import cuttherope.Archivos;
 import cuttherope.excepciones.ArchivoDanado;
 import cuttherope.excepciones.UsuarioExiste;
 import java.io.*;
@@ -190,19 +191,39 @@ public class Datos {
 
     public static java.util.ArrayList<String[]> mejores() {
         java.util.ArrayList<String[]> lista = new java.util.ArrayList<>();
-        File[] carpetas = new File("datos").listFiles();
-        if (carpetas == null) {
-            return lista;
-        }
-        for (File c : carpetas) {
-            if (!c.isDirectory()) {
+        java.util.ArrayList<File> perfiles = new java.util.ArrayList<>();
+        Archivos.buscar(new File("datos"), "perfil.dat", perfiles);
+        for (File perfil : perfiles) {
+            File c = perfil.getParentFile();
+            if (c == null) {
                 continue;
             }
             Estadisticas e = leerEst(c.getName());
-            lista.add(new String[]{c.getName(), String.format("%05.2f", (double) e.puntaje)});
+            lista.add(new String[]{c.getName(), String.valueOf(e.puntaje)});
         }
-        lista.sort((a, b) -> Double.compare(Double.parseDouble(b[1]), Double.parseDouble(a[1])));
+        lista.removeIf(fila -> fila == null || fila.length < 2 || !esNumero(fila[1]));
+        lista.sort((a, b) -> Double.compare(numero(b[1]), numero(a[1])));
         return lista;
+    }
+
+    private static boolean esNumero(String s) {
+        if (s == null) {
+            return false;
+        }
+        try {
+            Double.parseDouble(s.trim());
+            return true;
+        } catch (Exception ex) {
+            return false;
+        }
+    }
+
+    private static double numero(String s) {
+        try {
+            return Double.parseDouble(s.trim());
+        } catch (Exception ex) {
+            return 0;
+        }
     }
 
     public static boolean ocupada(String user, int n) {
