@@ -17,7 +17,7 @@ import java.net.URL;
 import java.util.ArrayList;
 import javax.swing.*;
 
-public class Nivel5 extends JFrame {
+public class Nivel5 extends NivelBase {
 
     private final String user;
     private String nombre;
@@ -143,6 +143,7 @@ public class Nivel5 extends JFrame {
         btnPausa.setUI(new javax.swing.plaf.basic.BasicButtonUI());
         btnPausa.addActionListener(e -> {
             pausado = true;
+            Hilos.pausar(true);
             Pausa menu = new Pausa(this, user, nombre, av);
             menu.setVisible(true);
             int r = menu.eleccion();
@@ -153,9 +154,22 @@ public class Nivel5 extends JFrame {
             if (r == Pausa.REINICIAR) {
                 reiniciar();
             }
+            Hilos.pausar(false);
             pausado = false;
         });
         fondo.add(btnPausa);
+
+        JButton btnDeshacer = new JButton(Idioma.t("Deshacer", "Undo"));
+        btnDeshacer.setBounds(190, 58, 140, 40);
+        btnDeshacer.setFont(new Font("Arial", Font.BOLD, 18));
+        btnDeshacer.setForeground(oro);
+        btnDeshacer.setBackground(cafe);
+        btnDeshacer.setOpaque(true);
+        btnDeshacer.setFocusPainted(false);
+        btnDeshacer.setBorder(BorderFactory.createLineBorder(Color.BLACK, 2));
+        btnDeshacer.setUI(new javax.swing.plaf.basic.BasicButtonUI());
+        btnDeshacer.addActionListener(e -> deshacerJugada());
+        fondo.add(btnDeshacer);
 
         MouseAdapter mouse = new MouseAdapter() {
             @Override
@@ -164,10 +178,7 @@ public class Nivel5 extends JFrame {
                     return;
                 }
                 if (enBurbuja && Math.hypot(e.getX() - cx, e.getY() - cy) <= 36) {
-                    enBurbuja = false;
-                    libre = true;
-                    vy = Math.max(0.5, gravedad);
-                    Sonido.corte();
+                    reventarBurbuja();
                     return;
                 }
                 arrastrando = true;
@@ -182,10 +193,7 @@ public class Nivel5 extends JFrame {
                 }
                 trazo.add(e.getPoint());
                 if (enBurbuja && Math.hypot(e.getX() - cx, e.getY() - cy) <= 34) {
-                    enBurbuja = false;
-                    libre = true;
-                    vy = Math.max(0.5, gravedad);
-                    Sonido.corte();
+                    reventarBurbuja();
                 }
                 fondo.repaint();
             }
@@ -204,16 +212,81 @@ public class Nivel5 extends JFrame {
         fondo.addMouseListener(mouse);
         fondo.addMouseMotionListener(mouse);
 
-        resetearRonda();
+        iniciar();
 
         timer = new Timer(16, e -> {
             if (!pausado && !terminado) {
-                tick();
+                actualizar();
             }
             fondo.repaint();
         });
         timer.start();
+        Eventos.iniciar(this);
+        Reloj.iniciar(180);
+        Historial.limpiar();
         setVisible(true);
+    }
+
+    public String nombrePantalla() {
+        return "nivel5";
+    }
+
+    public void iniciar() {
+        resetearRonda();
+    }
+
+    public void actualizar() {
+        tick();
+    }
+
+    public boolean victoria() {
+        return listo && pop1 == 0 && pop2 == 0 && pop3 == 0;
+    }
+
+    public void aplicar(String evento) {
+        if ("corte".equals(evento)) {
+            ColaSonido.poner("corte");
+        }
+        if ("fallo".equals(evento)) {
+            Mensajes.poner(Idioma.t("Perdiste una vida", "You lost a life"));
+        }
+        if ("victoria".equals(evento)) {
+            Mensajes.poner(Idioma.t("Juego completado", "Game completed"));
+        }
+    }
+
+    private void deshacerJugada() {
+        String j = deshacer();
+        if (j.isEmpty() || terminado || listo) {
+            return;
+        }
+        if ("ul".equals(j)) {
+            ul = true;
+        }
+        if ("ll".equals(j)) {
+            ll = true;
+        }
+        if ("ur".equals(j)) {
+            ur = true;
+        }
+        if ("lr".equals(j)) {
+            lr = true;
+        }
+        if ("arana".equals(j)) {
+            enArana = true;
+            libre = false;
+        }
+        if (ul && ll && ur && lr && !enBurbuja && !enArana) {
+            rebote = false;
+            reboteRegreso = false;
+            colgado = false;
+            soloAbajo = false;
+            libre = false;
+            vx = 0;
+            vy = 0;
+            cx = inicioX;
+            cy = inicioY;
+        }
     }
 
     private void resetearRonda() {
@@ -241,6 +314,8 @@ public class Nivel5 extends JFrame {
         lenArana = 0;
         lenAranaInicial = 0;
         trazo.clear();
+        jugadas.clear();
+        Historial.limpiar();
         cx = inicioX;
         cy = inicioY;
     }
@@ -249,32 +324,48 @@ public class Nivel5 extends JFrame {
         segundos = 0;
         acum = 0;
         vidas = 3;
+        Reloj.iniciar(180);
         resetearRonda();
     }
 
+    private void reventarBurbuja() {
+        if (!enBurbuja) {
+            return;
+        }
+        Eventos.choque("burbuja", cx, cy, cx, cy, 40);
+        enBurbuja = false;
+        libre = true;
+        vy = Math.max(0.5, gravedad);
+    }
+
     private void cortar() {
-        boolean cortoUl = ul && tocaCuerda(ulX, ulY);
-        boolean cortoLl = ll && tocaCuerda(llX, llY);
-        boolean cortoUr = ur && tocaCuerda(urX, urY);
-        boolean cortoLr = lr && tocaCuerda(lrX, lrY);
+        boolean cortoUl = ul && Cuerda.cortar(ulX, ulY, cx, cy, trazo);
+        boolean cortoLl = ll && Cuerda.cortar(llX, llY, cx, cy, trazo);
+        boolean cortoUr = ur && Cuerda.cortar(urX, urY, cx, cy, trazo);
+        boolean cortoLr = lr && Cuerda.cortar(lrX, lrY, cx, cy, trazo);
 
         if (cortoUl) {
+            anotar("ul");
             ul = false;
         }
         if (cortoLl) {
+            anotar("ll");
             ll = false;
         }
         if (cortoUr) {
+            anotar("ur");
             ur = false;
         }
         if (cortoLr) {
+            anotar("lr");
             lr = false;
         }
         if (cortoUl || cortoLl || cortoUr || cortoLr) {
-            Sonido.corte();
+            Eventos.poner("corte");
         }
-        if (enArana && tocaCuerda(aranaX, aranaY)) {
-            Sonido.corte();
+        if (enArana && Cuerda.cortar(aranaX, aranaY, cx, cy, trazo)) {
+            anotar("arana");
+            Eventos.poner("corte");
             enArana = false;
             enBurbuja = false;
             libre = true;
@@ -284,10 +375,7 @@ public class Nivel5 extends JFrame {
         }
 
         if (enBurbuja && tocaBurbuja()) {
-            enBurbuja = false;
-            libre = true;
-            vy = Math.max(0.5, gravedad);
-            Sonido.corte();
+            reventarBurbuja();
             return;
         }
 
@@ -361,11 +449,7 @@ public class Nivel5 extends JFrame {
 
     private void tick() {
         marco++;
-        acum += 16;
-        if (acum >= 1000) {
-            segundos++;
-            acum -= 1000;
-        }
+        segundos = Reloj.segundos();
         if (pop1 > 0) {
             pop1--;
         }
@@ -376,7 +460,7 @@ public class Nivel5 extends JFrame {
             pop3--;
         }
         if (listo) {
-            if (pop1 == 0 && pop2 == 0 && pop3 == 0) {
+            if (victoria()) {
                 ganar();
             }
             return;
@@ -473,6 +557,7 @@ public class Nivel5 extends JFrame {
             vx = Math.cos(angulo) * len * velAng;
             vy = -Math.sin(angulo) * len * velAng;
             if (Math.hypot(cx - bubX, cy - bubY) < 52) {
+                Eventos.choque("burbuja", cx, cy, bubX, bubY, 52);
                 soloAbajo = false;
                 enBurbuja = true;
             }
@@ -497,6 +582,7 @@ public class Nivel5 extends JFrame {
             cx += vx;
             cy += vy;
             if (!e2 && Math.hypot(cx - bubX, cy - bubY) < 52) {
+                Eventos.choque("burbuja", cx, cy, bubX, bubY, 52);
                 libre = false;
                 enBurbuja = true;
             }
@@ -508,16 +594,25 @@ public class Nivel5 extends JFrame {
         if (!e1 && Math.hypot(cx - s1x, cy - s1y) < 42) {
             e1 = true;
             pop1 = 22;
+            Eventos.choque("estrella", cx, cy, s1x, s1y, 42);
         }
         if (!e2 && Math.hypot(cx - s2x, cy - s2y) < 44) {
             e2 = true;
             pop2 = 22;
+            Eventos.choque("estrella", cx, cy, s2x, s2y, 44);
         }
         if (!e3 && libre && Math.hypot(cx - s3x, cy - s3y) < 52) {
             e3 = true;
             pop3 = 22;
+            Eventos.choque("estrella", cx, cy, s3x, s3y, 52);
         }
         if (!rebote && !enBurbuja && (tocaPico(pico1X, pico1Y, picoL) || tocaPico(pico2X, pico2Y, picoL))) {
+            if (tocaPico(pico1X, pico1Y, picoL)) {
+                Eventos.choque("pico", cx, cy, pico1X, pico1Y, picoL / 2.0 + 16);
+            }
+            if (tocaPico(pico2X, pico2Y, picoL)) {
+                Eventos.choque("pico", cx, cy, pico2X, pico2Y, picoL / 2.0 + 16);
+            }
             fallar();
             return;
         }
@@ -535,13 +630,15 @@ public class Nivel5 extends JFrame {
         }
     }
 
-    private void dibujar(Graphics2D g2) {
+    public void dibujar(Graphics2D g2) {
         g2.setColor(new Color(255, 255, 255, 190));
         g2.setStroke(new BasicStroke(2f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10f, new float[]{7f, 6f}, 0));
         g2.drawOval(aranaX - 70, aranaY - 52, 150, 150);
 
         picos(g2, pico1X, pico1Y, picoL);
         picos(g2, pico2X, pico2Y, picoL);
+        pintar(new Pincho(pico1X, pico1Y, 18), g2);
+        pintar(new Pincho(pico2X, pico2Y, 18), g2);
 
         g2.setColor(new Color(90, 50, 30));
         g2.setStroke(new BasicStroke(4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
@@ -595,7 +692,7 @@ public class Nivel5 extends JFrame {
             sy = (int) (aranaY + (cy - aranaY) * recogido);
         }
         arana(g2, sx, sy, enArana);
-        dulce(g2, (int) cx, (int) cy);
+        pintar(new Dulce((int) cx, (int) cy), g2);
 
         g2.setColor(new Color(242, 206, 70));
         g2.fillRoundRect(bocaX - 52, bocaY - 18, 104, 108, 6, 6);
@@ -606,6 +703,10 @@ public class Nivel5 extends JFrame {
 
         g2.setColor(Color.WHITE);
         g2.setFont(new Font("Arial", Font.BOLD, 16));
+        String aviso = Mensajes.actual();
+        if (!aviso.isEmpty()) {
+            g2.drawString(aviso, 280, 80);
+        }
         int tomadas = (e1 ? 1 : 0) + (e2 ? 1 : 0) + (e3 ? 1 : 0);
         int vidasPerdidas = Math.max(0, 3 - vidas);
         int puntajeActual = Math.max(0, 3 - vidasPerdidas);
@@ -664,7 +765,7 @@ public class Nivel5 extends JFrame {
             int pulso = 20 + (int) (5 * Math.sin(marco / 8.0));
             g2.setColor(new Color(255, 230, 80, 100));
             g2.fillOval(x - pulso, y - pulso, pulso * 2, pulso * 2);
-            estrella(g2, x, y, 12, 255);
+            pintar(new EstrellaJuego(x, y), g2);
             return;
         }
         int alfa = Math.max(0, Math.min(255, pop * 12));
@@ -673,59 +774,12 @@ public class Nivel5 extends JFrame {
         estrella(g2, x, y, 15, alfa);
     }
 
-    private boolean tocaCuerda(int x1, int y1) {
-        for (int i = 1; i < trazo.size(); i++) {
-            Point a = trazo.get(i - 1);
-            Point b = trazo.get(i);
-            if (cruza(a.x, a.y, b.x, b.y, x1, y1, cx, cy)
-                    || distancia(a.x, a.y, x1, y1, cx, cy) <= 10
-                    || distancia(b.x, b.y, x1, y1, cx, cy) <= 10) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private boolean cruza(double x1, double y1, double x2, double y2, double x3, double y3, double x4, double y4) {
-        double d1 = (x4 - x3) * (y1 - y3) - (y4 - y3) * (x1 - x3);
-        double d2 = (x4 - x3) * (y2 - y3) - (y4 - y3) * (x2 - x3);
-        double d3 = (x2 - x1) * (y3 - y1) - (y2 - y1) * (x3 - x1);
-        double d4 = (x2 - x1) * (y4 - y1) - (y2 - y1) * (x4 - x1);
-        return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
-    }
-
-    private double distancia(double x, double y, double x1, double y1, double x2, double y2) {
-        double dx = x2 - x1;
-        double dy = y2 - y1;
-        double l2 = dx * dx + dy * dy;
-        if (l2 == 0) {
-            return Math.hypot(x - x1, y - y1);
-        }
-        double t = ((x - x1) * dx + (y - y1) * dy) / l2;
-        t = Math.max(0, Math.min(1, t));
-        return Math.hypot(x - (x1 + t * dx), y - (y1 + t * dy));
-    }
-
     private void pin(Graphics2D g2, int x, int y) {
         g2.setColor(new Color(70, 160, 230));
         g2.fillOval(x - 11, y - 11, 22, 22);
         g2.setColor(Color.BLACK);
         g2.setStroke(new BasicStroke(2f));
         g2.drawOval(x - 11, y - 11, 22, 22);
-    }
-
-    private void dulce(Graphics2D g2, int x, int y) {
-        g2.setColor(new Color(210, 30, 40));
-        g2.fillOval(x - 20, y - 20, 40, 40);
-        g2.setColor(Color.WHITE);
-        g2.setStroke(new BasicStroke(4f));
-        g2.drawArc(x - 12, y - 12, 24, 24, 30, 140);
-        g2.drawArc(x - 12, y - 12, 24, 24, 210, 140);
-        g2.setColor(new Color(255, 190, 40));
-        g2.fillOval(x - 5, y - 5, 10, 10);
-        g2.setColor(Color.BLACK);
-        g2.setStroke(new BasicStroke(2f));
-        g2.drawOval(x - 20, y - 20, 40, 40);
     }
 
     private void estrella(Graphics2D g2, int x, int y, int r, int alfa) {
@@ -760,13 +814,28 @@ public class Nivel5 extends JFrame {
         vidas--;
         if (vidas <= 0) {
             terminado = true;
-            if (timer != null) {
-                timer.stop();
+            timer.stop();
+            int r = JOptionPane.showOptionDialog(this,
+                    Idioma.t("Te quedaste sin vidas", "You are out of lives"),
+                    Idioma.t("Nivel perdido", "Level failed"),
+                    JOptionPane.DEFAULT_OPTION,
+                    JOptionPane.PLAIN_MESSAGE,
+                    null,
+                    new String[]{
+                        Idioma.t("Reintentar", "Retry"),
+                        Idioma.t("Volver al mapa", "Back to map")
+                    },
+                    Idioma.t("Reintentar", "Retry"));
+            if (r != 0) {
+                salir();
+                return;
             }
-            JOptionPane.showMessageDialog(this, Idioma.sinVidas());
-            salir();
+            reiniciar();
+            terminado = false;
+            timer.start();
             return;
         }
+        Eventos.poner("fallo");
         resetearRonda();
     }
 
@@ -782,14 +851,35 @@ public class Nivel5 extends JFrame {
         int tomadas = (e1 ? 1 : 0) + (e2 ? 1 : 0) + (e3 ? 1 : 0);
         int vidasPerdidas = Math.max(0, 3 - vidas);
         int p = Math.max(0, 3 - vidasPerdidas);
-        Datos.ganar(user, 5, p, tomadas, segundos);
-        JOptionPane.showMessageDialog(this, Idioma.nivelCompletado() + "\n" + Idioma.puntaje() + ": " + p + "\n" + Idioma.estrellas() + ": " + tomadas);
-        salir();
+        int seg = Reloj.segundos();
+        segundos = seg;
+        String cortes = Historial.resumen();
+        String tiempo = hora();
+        Reloj.pausar(true);
+        Eventos.poner("victoria");
+        Guardado.poner(() -> {
+            Datos.ganar(user, 5, p, tomadas, seg);
+            SwingUtilities.invokeLater(() -> {
+                JOptionPane.showMessageDialog(this,
+                        Idioma.t("Juego completado", "Game completed") + "\n"
+                        + Idioma.puntaje() + ": " + p + "\n"
+                        + Idioma.estrellas() + ": " + tomadas + "\n"
+                        + Idioma.tiempo() + ": " + tiempo + "\n"
+                        + Idioma.t("Cortes: ", "Cuts: ") + cortes + "\n"
+                        + Idioma.t("Tu puntaje ya está en el ranking", "Your score is now on the ranking"));
+                salir();
+            });
+        });
     }
 
     private void salir() {
         if (timer != null) {
             timer.stop();
+        }
+        Hilos.detenerNivel();
+        if (Navegacion.hayAtras()) {
+            Navegacion.regresar(this, user);
+            return;
         }
         new Niveles(user);
         dispose();

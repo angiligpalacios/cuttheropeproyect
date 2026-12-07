@@ -18,16 +18,17 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
 import javax.swing.*;
-public class Login extends JFrame{
-    
-private JTextField usuario;
 
+public class Login extends Pantalla {
+
+    private JTextField usuario;
     private JPasswordField contrasena;
     private JButton ojo;
     private ImageIcon normal, tachado;
-    private boolean ver = false;  
+    private boolean ver = false;
     private final Color cafe = new Color(141, 94, 52);
     private final Color oro = new Color(232, 210, 80);
+
     public Login() {
         Idioma.cargar();
         Sonido.fondoPrograma();
@@ -140,6 +141,11 @@ private JTextField usuario;
 
         setVisible(true);
     }
+
+    public String nombrePantalla() {
+        return "login";
+    }
+
     private void cargarOjo() {
         try {
             BufferedImage original = ImageIO.read(getClass().getResource("/cuttherope/imagenes/ver.png"));
@@ -174,6 +180,7 @@ private JTextField usuario;
         b.setBorder(BorderFactory.createLineBorder(Color.BLACK, 3));
         b.setUI(new javax.swing.plaf.basic.BasicButtonUI());
     }
+
     private void verContrasena() {
         ver = !ver;
         if (ver) {
@@ -184,55 +191,52 @@ private JTextField usuario;
             ojo.setIcon(tachado);
         }
     }
+
     private void iniciar() {
-    try {
-        String user = usuario.getText().trim();
-        String pass = new String(contrasena.getPassword());
-
-        if (user.isEmpty() || pass.isEmpty()) {
-            throw new CamposVacios();
-        }
-
-        if (!existe(user)) {
-            throw new UsuarioInexistente();
-        }
-
-        if (!correcta(user, pass)) {
-            throw new ContrasenaIncorrecta();
-        }
-
-        boolean elegido = Idioma.ingles;
         try {
-            Preferencia pref = Datos.leerPref(user);
-            if (pref != null) {
-                pref.idioma = elegido ? "en" : "es";
-                Datos.guardarPref(user, pref);
+            String user = usuario.getText().trim();
+            String pass = new String(contrasena.getPassword());
+
+            if (user.isEmpty() || pass.isEmpty()) {
+                throw new CamposVacios();
             }
-        } catch (Exception ex) {
+
+            if (!existe(user)) {
+                throw new UsuarioInexistente();
+            }
+
+            if (!correcta(user, pass)) {
+                throw new ContrasenaIncorrecta();
+            }
+
+            boolean elegido = Idioma.ingles;
+            try {
+                Preferencia pref = Datos.leerPref(user);
+                if (pref != null) {
+                    pref.idioma = elegido ? "en" : "es";
+                    Datos.guardarPref(user, pref);
+                }
+            } catch (Exception ex) {
+            }
+            Idioma.entrar(user);
+            Idioma.cambiar(elegido);
+            JOptionPane.showMessageDialog(this, Idioma.t("Bienvenido ", "Welcome ") + user);
+            Datos.sesion(user);
+            Navegacion.ir(this, new Menu(user));
+        } catch (ErrorJuego ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage());
         }
-        Idioma.entrar(user);
-        Idioma.cambiar(elegido);
-        JOptionPane.showMessageDialog(this, Idioma.t("Bienvenido ", "Welcome ") + user);
-        Datos.sesion(user);
-        new Menu(user);
-        dispose();
-       
-    } catch (ErrorJuego ex) {
-        JOptionPane.showMessageDialog(this, ex.getMessage());
     }
-}
 
     private void crearCuenta() {
-        dispose();
-        new Registro();
+        Navegacion.ir(this, new Registro());
     }
 
     private boolean existe(String user) {
-       return Datos.existe(user);
+        return Datos.existe(user);
     }
 
     private boolean correcta(String user, String pass) {
         return Datos.correcta(user, pass);
     }
-
 }

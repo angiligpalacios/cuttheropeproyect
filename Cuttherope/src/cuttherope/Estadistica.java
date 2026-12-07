@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 
-public class Estadistica extends JFrame {
+public class Estadistica extends Pantalla {
 
     private String user;
     private boolean ingles;
@@ -107,6 +107,10 @@ public class Estadistica extends JFrame {
         setVisible(true);
     }
 
+    public String nombrePantalla() {
+        return "estadistica";
+    }
+
     private void armarInfo() {
         tNiveles = texto(pInfo, 24, 16, 280, 26);
         for (int i = 0; i < 5; i++) {
@@ -161,7 +165,6 @@ public class Estadistica extends JFrame {
         tablaRank.getTableHeader().repaint();
     }
 
- 
     private void colores() {
         Estadisticas e = Datos.leerEst(user);
         int hechos = e == null ? 0 : e.niveles;
@@ -208,6 +211,10 @@ public class Estadistica extends JFrame {
     }
 
     private void volver() {
+        if (Navegacion.hayAtras()) {
+            Navegacion.regresar(this, user);
+            return;
+        }
         new Menu(user);
         dispose();
     }

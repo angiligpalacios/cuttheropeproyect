@@ -87,19 +87,76 @@ public class Sonido {
     }
 
     public static void click() {
-        tocar("click", 1, volEfecto);
+        ColaSonido.poner("click");
     }
 
     public static void corte() {
-        tocar("corte", 2, volEfecto);
+        ColaSonido.poner("corte");
     }
 
     public static void comer() {
-        tocar("comer", 3, volEfecto);
+        ColaSonido.poner("comer");
+    }
+
+    public static void reproducir(String nombre) {
+        int tipo = 1;
+        if ("corte".equals(nombre)) {
+            tipo = 2;
+        } else if ("comer".equals(nombre)) {
+            tipo = 3;
+        } else if ("estrella".equals(nombre)) {
+            tipo = 4;
+        } else if ("burbuja".equals(nombre)) {
+            tipo = 5;
+        } else if ("pico".equals(nombre)) {
+            tipo = 6;
+        } else if ("tiempo".equals(nombre)) {
+            tipo = 7;
+        }
+        tocarAhora(nombre, tipo, volEfecto);
+    }
+
+    public static int duracion(String nombre) {
+        if ("corte".equals(nombre)) {
+            return 220;
+        }
+        if ("comer".equals(nombre)) {
+            return 550;
+        }
+        if ("estrella".equals(nombre)) {
+            return 180;
+        }
+        if ("burbuja".equals(nombre)) {
+            return 160;
+        }
+        if ("pico".equals(nombre)) {
+            return 200;
+        }
+        if ("tiempo".equals(nombre)) {
+            return 300;
+        }
+        return 80;
     }
 
     public static void efecto(int vol) {
-        tocar("click", 1, vol);
+        tocarAhora("click", 1, vol);
+    }
+
+    public static void pausarMusica(boolean p) {
+        if (clip == null || !clip.isOpen()) {
+            return;
+        }
+        try {
+            if (p) {
+                if (clip.isRunning()) {
+                    clip.stop();
+                }
+            } else if (sonando >= 0) {
+                clip.loop(Clip.LOOP_CONTINUOUSLY);
+                clip.start();
+            }
+        } catch (Exception ex) {
+        }
     }
 
     public static String fondo(int pista, int vol, boolean activa) {
@@ -176,29 +233,39 @@ public class Sonido {
         }, AWTEvent.MOUSE_EVENT_MASK);
     }
 
-    private static void tocar(String nombre, int tipo, int vol) {
+    private static void tocarAhora(String nombre, int tipo, int vol) {
         if (vol <= 0) {
             return;
         }
-        final int v = vol;
-        new Thread(() -> {
-            try {
-                AudioInputStream listo;
-                AudioInputStream archivo = abrir(nombre);
-                if (archivo != null) {
-                    listo = aPcm(archivo);
-                } else {
-                    byte[] pcm = tipo == 1 ? sndClick() : tipo == 2 ? sndCorte() : sndComer();
-                    AudioFormat af = new AudioFormat(SR, 16, 1, true, false);
-                    listo = new AudioInputStream(new ByteArrayInputStream(pcm), af, pcm.length / 2);
+        try {
+            AudioInputStream listo;
+            AudioInputStream archivo = abrir(nombre);
+            if (archivo != null) {
+                listo = aPcm(archivo);
+            } else {
+                byte[] pcm = sndClick();
+                if (tipo == 2) {
+                    pcm = sndCorte();
+                } else if (tipo == 3) {
+                    pcm = sndComer();
+                } else if (tipo == 4) {
+                    pcm = sndEstrella();
+                } else if (tipo == 5) {
+                    pcm = sndBurbuja();
+                } else if (tipo == 6) {
+                    pcm = sndPico();
+                } else if (tipo == 7) {
+                    pcm = sndTiempo();
                 }
-                Clip uno = AudioSystem.getClip();
-                uno.open(listo);
-                aplicar(uno, v);
-                uno.start();
-            } catch (Exception ex) {
+                AudioFormat af = new AudioFormat(SR, 16, 1, true, false);
+                listo = new AudioInputStream(new ByteArrayInputStream(pcm), af, pcm.length / 2);
             }
-        }).start();
+            Clip uno = AudioSystem.getClip();
+            uno.open(listo);
+            aplicar(uno, vol);
+            uno.start();
+        } catch (Exception ex) {
+        }
     }
 
     private static byte[] sndClick() {
@@ -233,6 +300,46 @@ public class Sonido {
                 double e = Math.pow(1 - (i / (double) largo), 1.2);
                 s[g + i] += ((Math.random() * 2 - 1) * 0.8 + Math.sin(2 * Math.PI * 180 * i / SR) * 0.4) * e;
             }
+        }
+        return muestras(s);
+    }
+
+    private static byte[] sndEstrella() {
+        int n = (int) (SR * 0.16);
+        double[] s = new double[n];
+        for (int i = 0; i < n; i++) {
+            double e = 1 - (i / (double) n);
+            s[i] = Math.sin(2 * Math.PI * (880 + i * 4) * i / SR) * e * 0.7;
+        }
+        return muestras(s);
+    }
+
+    private static byte[] sndBurbuja() {
+        int n = (int) (SR * 0.14);
+        double[] s = new double[n];
+        for (int i = 0; i < n; i++) {
+            double e = Math.pow(1 - (i / (double) n), 1.5);
+            s[i] = Math.sin(2 * Math.PI * (400 + i) * i / SR) * e * 0.6;
+        }
+        return muestras(s);
+    }
+
+    private static byte[] sndPico() {
+        int n = (int) (SR * 0.18);
+        double[] s = new double[n];
+        for (int i = 0; i < n; i++) {
+            double e = Math.pow(1 - (i / (double) n), 1.2);
+            s[i] = ((Math.random() * 2 - 1) * 0.5 + Math.sin(2 * Math.PI * 180 * i / SR) * 0.5) * e;
+        }
+        return muestras(s);
+    }
+
+    private static byte[] sndTiempo() {
+        int n = (int) (SR * 0.28);
+        double[] s = new double[n];
+        for (int i = 0; i < n; i++) {
+            double e = i < n / 2 ? 1 : 1 - ((i - n / 2.0) / (n / 2.0));
+            s[i] = Math.sin(2 * Math.PI * 660 * i / SR) * e * 0.5;
         }
         return muestras(s);
     }

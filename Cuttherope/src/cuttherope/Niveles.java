@@ -15,7 +15,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import javax.swing.*;
 
-public class Niveles extends JFrame {
+public class Niveles extends Pantalla {
 
     private String user;
     private int[] puntos = new int[5];
@@ -108,6 +108,10 @@ public class Niveles extends JFrame {
         });
 
         setVisible(true);
+    }
+
+    public String nombrePantalla() {
+        return "niveles";
     }
 
     private void calcularCompletados() {
@@ -210,7 +214,7 @@ public class Niveles extends JFrame {
         if (pasado(i)) {
             return 0;
         }
-        if (i == 0 || pasado(i - 1)) {
+        if (Calculo.desbloqueado(puntos, estrellas, i)) {
             return 1;
         }
         return 2;
@@ -237,38 +241,32 @@ public class Niveles extends JFrame {
             return;
         }
         if (i == 0) {
-            new Nivel1(user);
-            dispose();
+            Navegacion.ir(this, new Nivel1(user));
             return;
         }
         if (i == 1) {
-            new Nivel2(user);
-            dispose();
+            Navegacion.ir(this, new Nivel2(user));
             return;
         }
         if (i == 2) {
-            new Nivel3(user);
-            dispose();
+            Navegacion.ir(this, new Nivel3(user));
             return;
         }
         if (i == 3) {
-            new Nivel4(user);
-            dispose();
+            Navegacion.ir(this, new Nivel4(user));
             return;
         }
         if (i == 4) {
-            new Nivel5(user);
-            dispose();
+            Navegacion.ir(this, new Nivel5(user));
             return;
         }
-        if (pasado(i)) {
-            JOptionPane.showMessageDialog(this, Idioma.t("Nivel ", "Level ") + (i + 1) + "\n" + Idioma.t("Puntaje: ", "Score: ") + puntos[i] + "\n" + Idioma.t("Estrellas: ", "Stars: ") + estrellas[i]);
-            return;
-        }
-        JOptionPane.showMessageDialog(this, Idioma.t("Nivel ", "Level ") + (i + 1) + Idioma.t(" listo para jugar", " ready to play"));
     }
 
     private void volver() {
+        if (Navegacion.hayAtras()) {
+            Navegacion.regresar(this, user);
+            return;
+        }
         new Jugar(user);
         dispose();
     }

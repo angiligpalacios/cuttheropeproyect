@@ -13,7 +13,7 @@ import cuttherope.datos.Perfil;
 import java.awt.*;
 import javax.swing.*;
 
-public class Menu extends JFrame {
+public class Menu extends Pantalla {
 
     private String user;
     private final Color cafe = new Color(141, 94, 52);
@@ -22,6 +22,7 @@ public class Menu extends JFrame {
 
     public Menu(String user) {
         this.user = user;
+        Tareas.iniciar();
         Idioma.entrar(user);
         Sonido.fondoUsuario(user);
         String nombre = user;
@@ -67,28 +68,19 @@ public class Menu extends JFrame {
         JButton jugar = new JButton(Idioma.jugar());
         jugar.setBounds(280, 165, 340, 58);
         estilo(jugar);
-        jugar.addActionListener(e -> {
-            dispose();
-            new Jugar(user);
-        });
+        jugar.addActionListener(e -> Navegacion.ir(this, new Jugar(user)));
         fondo.add(jugar);
 
         JButton config = new JButton(Idioma.configuracion());
         config.setBounds(280, 240, 340, 58);
         estilo(config);
-        config.addActionListener(e -> {
-            dispose();
-            new Configuracion(user);
-        });
+        config.addActionListener(e -> Navegacion.ir(this, new Configuracion(user)));
         fondo.add(config);
 
         JButton estad = new JButton(Idioma.estadisticas());
         estad.setBounds(280, 315, 340, 70);
         estilo(estad);
-        estad.addActionListener(e -> {
-            dispose();
-            new Estadistica(user);
-        });
+        estad.addActionListener(e -> Navegacion.ir(this, new Estadistica(user)));
         fondo.add(estad);
 
         JButton cerrar = new JButton(Idioma.cerrarSesion());
@@ -106,6 +98,10 @@ public class Menu extends JFrame {
         setVisible(true);
     }
 
+    public String nombrePantalla() {
+        return "menu";
+    }
+
     private void estilo(JButton b) {
         b.setFont(new Font("Arial", Font.BOLD, 20));
         b.setForeground(oro);
@@ -118,12 +114,13 @@ public class Menu extends JFrame {
 
     private void cerrar() {
         Datos.sesion(user);
-        dispose();
-        new Login();
+        Hilos.detenerNivel();
+        Navegacion.salirAlInicio(this);
     }
 
     private void salir() {
         Datos.sesion(user);
+        Hilos.cerrar();
         System.exit(0);
     }
 }

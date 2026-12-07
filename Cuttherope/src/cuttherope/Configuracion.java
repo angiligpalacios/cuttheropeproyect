@@ -22,7 +22,7 @@ import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
-public class Configuracion extends JFrame {
+public class Configuracion extends Pantalla {
     private String user;
     private Preferencia pref;
     private int[] guardado = {0, 0, 0, 0};
@@ -150,6 +150,10 @@ public class Configuracion extends JFrame {
         mostrar(pDatos, tabDatos);
         cargando = false;
         setVisible(true);
+    }
+
+    public String nombrePantalla() {
+        return "config";
     }
 
     private JPanel panel() {
@@ -582,6 +586,10 @@ public class Configuracion extends JFrame {
     }
 
     private void volver() {
+        if (Navegacion.hayAtras()) {
+            Navegacion.regresar(this, user);
+            return;
+        }
         new Menu(user);
         dispose();
     }

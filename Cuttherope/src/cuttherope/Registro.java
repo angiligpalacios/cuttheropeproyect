@@ -21,8 +21,10 @@ import javax.imageio.ImageIO;
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
-public class Registro extends JFrame {
- private JTextField nombre;
+
+public class Registro extends Pantalla {
+
+    private JTextField nombre;
     private JTextField usuario;
     private JPasswordField contrasena;
     private JPasswordField confirmar;
@@ -201,6 +203,10 @@ public class Registro extends JFrame {
         setVisible(true);
     }
 
+    public String nombrePantalla() {
+        return "registro";
+    }
+
     private void campo(JTextField txt) {
         txt.setBackground(cafe);
         txt.setForeground(Color.WHITE);
@@ -270,6 +276,7 @@ public class Registro extends JFrame {
             ojo2.setIcon(ver2 ? normal : tachado);
         }
     }
+
     private void requisitos() {
         String p = new String(contrasena.getPassword());
         c8.setForeground(p.length() >= 8 ? verde : Color.RED);
@@ -359,6 +366,10 @@ public class Registro extends JFrame {
     }
 
     private void volver() {
+        if (Navegacion.hayAtras()) {
+            Navegacion.regresar(this, "");
+            return;
+        }
         dispose();
         new Login();
     }

@@ -15,7 +15,7 @@ import cuttherope.excepciones.ArchivoDanado;
 import java.awt.*;
 import javax.swing.*;
 
-public class Jugar extends JFrame {
+public class Jugar extends Pantalla {
 
     private String user;
     private final Color cafe = new Color(141, 94, 52);
@@ -106,6 +106,10 @@ public class Jugar extends JFrame {
         setVisible(true);
     }
 
+    public String nombrePantalla() {
+        return "jugar";
+    }
+
     private void ranura(JPanel caja, int n, int y) {
         boolean hay = Datos.ocupada(user, n);
         Mapa m = Datos.mapaDe(user, n);
@@ -143,13 +147,10 @@ public class Jugar extends JFrame {
         if (!hay || m == null || m.puntos == null || m.estrellas == null) {
             return Idioma.t("Vacía", "Empty");
         }
-        int est = 0;
-        int nivel = 0;
-        for (int i = 0; i < 5; i++) {
-            est += m.estrellas[i];
-            if (m.puntos[i] > 0 || m.estrellas[i] > 0) {
-                nivel = i + 1;
-            }
+        int est = Calculo.suma(m.estrellas, 0);
+        int nivel = Calculo.ultimo(m.puntos, m.puntos.length - 1);
+        if (nivel == 0) {
+            nivel = Calculo.ultimo(m.estrellas, m.estrellas.length - 1);
         }
         if (nivel == 0) {
             return Idioma.t("Nueva, sin niveles", "New, no levels yet");
@@ -163,8 +164,7 @@ public class Jugar extends JFrame {
             if (!hay) {
                 Datos.nueva(user);
             }
-            new Niveles(user);
-            dispose();
+            Navegacion.ir(this, new Niveles(user));
         } catch (ArchivoDanado ex) {
             JOptionPane.showMessageDialog(this, Idioma.t("No se pudo guardar la partida", "Could not save the game"));
         }
@@ -185,6 +185,10 @@ public class Jugar extends JFrame {
     }
 
     private void volver() {
+        if (Navegacion.hayAtras()) {
+            Navegacion.regresar(this, user);
+            return;
+        }
         new Menu(user);
         dispose();
     }
